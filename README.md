@@ -5,6 +5,8 @@ Pilar ESG: **Governança** | **ODS 16** — Paz, Justiça e Instituições Efica
 
 Repositório: **https://github.com/caioalmeida-commits/caio_henrique_PB**
 
+Dashboard online: **https://caio-henrique-pb.streamlit.app** (Streamlit Community Cloud; depois de um tempo sem acesso o app hiberna e o primeiro carregamento demora alguns minutos)
+
 ## O que a solução faz
 
 - Coleta pela API do PNCP as contratações do Distrito Federal publicadas de 01/08/2026 a 31/10/2026 (6.072 na base) — [`Code/DataAcquisition/coleta_pncp.py`](Code/DataAcquisition/coleta_pncp.py)
@@ -27,15 +29,15 @@ Repositório: **https://github.com/caioalmeida-commits/caio_henrique_PB**
 ```
 ├── Code/
 │   ├── API/                 # API FastAPI (main.py, llm.py, modelos_llm.py, erros.py)
-│   ├── DataAcquisition/     # scraping (BeautifulSoup) e esboço da coleta PNCP
-│   ├── DataPrep/            # limpeza das notícias e corpus para LLM
-│   ├── Modeling/            # avaliação dos modelos candidatos (avaliar_modelos.py)
+│   ├── DataAcquisition/     # scraping das notícias (BeautifulSoup) e coleta pela API do PNCP
+│   ├── DataPrep/            # limpeza das notícias e contratações, corpus para LLM
+│   ├── Modeling/            # valores atípicos, explicações e avaliação dos modelos
 │   └── Operationalization/  # acesso do app à API (utils.py)
 ├── Data/                    # raw, interim, processed
 ├── Docs/                    # Project, DataReport, Model
 ├── Sample_Data/             # amostra de contratações e exemplo de upload
 ├── app/                     # app Streamlit (app.py + paginas/)
-├── tests/                   # testes da API
+├── tests/                   # testes da API e da sinalização
 ├── requirements.txt
 └── README.md
 ```
