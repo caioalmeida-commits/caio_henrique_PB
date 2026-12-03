@@ -3,7 +3,7 @@ from utils import carregar_noticias_com_texto, exigir_api, processar_texto
 
 exigir_api()
 
-st.title("📝 Resumo de Notícias com IA Local")
+st.title("Resumo de Notícias com IA Local")
 st.caption("O resumo é gerado por um modelo de linguagem que roda no próprio computador (rota POST /processar_texto da API).")
 
 origem = st.radio("Texto a resumir", ["Notícia coletada da CGU", "Texto livre"], horizontal=True)

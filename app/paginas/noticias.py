@@ -7,7 +7,7 @@ from wordcloud import WordCloud
 
 exigir_api()
 
-st.title("📰 Notícias e Nuvem de Palavras")
+st.title("Notícias e Nuvem de Palavras")
 st.caption(
     "Notícias da CGU coletadas com BeautifulSoup (`Code/DataAcquisition/scraping_noticias_cgu.py`) "
     "e consultadas na API (GET /noticias)."

@@ -3,7 +3,7 @@ from utils import carregar_contratacoes, exigir_api, reais_curto
 
 exigir_api()
 
-st.title("🔎 Radar da Transparência em Contratações Públicas")
+st.title("Radar da Transparência em Contratações Públicas")
 st.caption("Contratações consultadas na API (GET /contratacoes).")
 
 df = carregar_contratacoes()
@@ -62,7 +62,7 @@ if st.session_state["sinalizados"]:
     st.write(f"**{len(st.session_state['sinalizados'])} contratação(ões) sinalizada(s)** para revisão.")
 
 st.download_button(
-    "⬇️ Baixar contratações filtradas (CSV)",
+    "Baixar contratações filtradas (CSV)",
     data=df_filtrado.to_csv(index=False).encode("utf-8"),
     file_name="contratacoes_filtradas.csv",
     mime="text/csv",

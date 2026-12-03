@@ -4,7 +4,7 @@ from utils import carregar_contratacoes, exigir_api, reais_curto
 
 exigir_api()
 
-st.title("📊 Estatísticas e Gráficos")
+st.title("Estatísticas e Gráficos")
 st.caption("Indicadores calculados a partir das contratações da API.")
 
 df = carregar_contratacoes()

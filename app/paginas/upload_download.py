@@ -13,7 +13,7 @@ from utils import (
 
 exigir_api()
 
-st.title("📤 Upload e Download de Dados")
+st.title("Upload e Download de Dados")
 st.caption("Os envios usam a rota POST /contratacoes da API; o download usa GET /contratacoes.")
 
 st.subheader("Enviar uma contratação")
@@ -57,7 +57,7 @@ st.divider()
 st.subheader("Enviar um CSV de contratações")
 with open(EXEMPLO_UPLOAD_PATH, "rb") as f:
     st.download_button(
-        "⬇️ Baixar CSV de exemplo",
+        "Baixar CSV de exemplo",
         data=f.read(),
         file_name="exemplo_upload_contratacoes.csv",
         mime="text/csv",
@@ -90,7 +90,7 @@ st.subheader("Baixar a base atual")
 df_atual = carregar_contratacoes()
 st.write(f"{len(df_atual)} contratações na base (PNCP + enviadas).")
 st.download_button(
-    "⬇️ Baixar base completa (CSV)",
+    "Baixar base completa (CSV)",
     data=df_atual.to_csv(index=False).encode("utf-8"),
     file_name="contratacoes_base_completa.csv",
     mime="text/csv",

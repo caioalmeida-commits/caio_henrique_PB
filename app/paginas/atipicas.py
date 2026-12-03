@@ -4,7 +4,7 @@ from utils import carregar_atipicas, carregar_contratacoes, exigir_api
 
 exigir_api()
 
-st.title("🚩 Contratações Atípicas")
+st.title("Contratações Atípicas")
 st.caption("Valor estimado muito acima do padrão da mesma modalidade (z-score modificado do logaritmo do valor maior que 3,5).")
 st.warning("Sinalização não significa irregularidade. A regra compara objetos diferentes dentro da mesma modalidade: confira sempre a fonte no PNCP.")
 
@@ -58,4 +58,4 @@ st.dataframe(
     hide_index=True,
     column_config={"url": st.column_config.LinkColumn("PNCP", display_text="abrir")},
 )
-st.download_button("⬇️ Baixar sinalizadas (CSV)", filtradas.to_csv(index=False).encode("utf-8"), "contratacoes_atipicas.csv", "text/csv")
+st.download_button("Baixar sinalizadas (CSV)", filtradas.to_csv(index=False).encode("utf-8"), "contratacoes_atipicas.csv", "text/csv")

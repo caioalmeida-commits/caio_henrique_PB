@@ -16,7 +16,6 @@ if UTILS_DIR not in sys.path:
 
 st.set_page_config(
     page_title="Radar da Transparência em Contratações Públicas",
-    page_icon="🔎",
     layout="wide",
 )
 
@@ -24,12 +23,12 @@ st.session_state.setdefault("sinalizados", set())
 
 menu = st.navigation(
     [
-        st.Page("paginas/contratacoes.py", title="Contratações", icon="📋", default=True),
-        st.Page("paginas/estatisticas.py", title="Estatísticas e Gráficos", icon="📊"),
-        st.Page("paginas/atipicas.py", title="Contratações Atípicas", icon="🚩"),
-        st.Page("paginas/noticias.py", title="Notícias e Nuvem de Palavras", icon="📰"),
-        st.Page("paginas/resumo.py", title="Resumo de Notícias com IA", icon="📝"),
-        st.Page("paginas/upload_download.py", title="Upload e Download", icon="📤"),
+        st.Page("paginas/contratacoes.py", title="Contratações", default=True),
+        st.Page("paginas/estatisticas.py", title="Estatísticas e Gráficos"),
+        st.Page("paginas/atipicas.py", title="Contratações Atípicas"),
+        st.Page("paginas/noticias.py", title="Notícias e Nuvem de Palavras"),
+        st.Page("paginas/resumo.py", title="Resumo de Notícias com IA"),
+        st.Page("paginas/upload_download.py", title="Upload e Download"),
     ]
 )
 st.sidebar.caption("Projeto de Bloco | Pilar ESG: Governança | ODS 16")
