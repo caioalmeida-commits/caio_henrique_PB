@@ -1,7 +1,7 @@
-import json
 from datetime import date
 
 import pandas as pd
+import requests
 import streamlit as st
 from utils import (
     COLUNAS_CONTRATACOES,
@@ -9,7 +9,10 @@ from utils import (
     carregar_contratacoes,
     enviar_contratacao,
     exigir_api,
+    separar_linhas,
 )
+
+LIMITE_LINHAS = 500
 
 exigir_api()
 
@@ -32,7 +35,7 @@ with st.form("form_contratacao", clear_on_submit=True):
     enviado = st.form_submit_button("Enviar para a API")
 
 if enviado:
-    resposta = enviar_contratacao(
+    dados = (
         {
             "id_contratacao": id_contratacao,
             "data_publicacao": data_publicacao.isoformat(),
@@ -46,6 +49,11 @@ if enviado:
             "cnpj_fornecedor": cnpj_fornecedor,
         }
     )
+    try:
+        resposta = enviar_contratacao(dados)
+    except requests.RequestException:
+        st.error("Não foi possível falar com a API.")
+        st.stop()
     if resposta.status_code == 201:
         st.success("Contratação enviada.")
     elif resposta.status_code == 409:
@@ -63,27 +71,35 @@ with open(EXEMPLO_UPLOAD_PATH, "rb") as f:
         mime="text/csv",
     )
 
-arquivo = st.file_uploader("Arquivo CSV", type="csv")
+arquivo = st.file_uploader("Arquivo CSV (até 500 linhas, datas no formato AAAA-MM-DD)", type="csv")
 if arquivo is not None:
     try:
-        df_novo = pd.read_csv(arquivo)
+        df_novo = pd.read_csv(arquivo, dtype=str, sep=None, engine="python", encoding="utf-8-sig")
     except Exception as erro:
-        st.error(f"Não foi possível ler o CSV: {erro}")
+        st.error(f"Não foi possível ler o CSV (use UTF-8): {erro}")
     else:
         faltando = set(COLUNAS_CONTRATACOES) - set(df_novo.columns)
         if faltando:
             st.error(f"Faltam colunas no arquivo: {', '.join(sorted(faltando))}")
+        elif df_novo.empty or len(df_novo) > LIMITE_LINHAS:
+            st.error(f"O arquivo precisa ter de 1 a {LIMITE_LINHAS} linhas.")
         else:
-            df_novo["data_publicacao"] = pd.to_datetime(df_novo["data_publicacao"]).dt.strftime("%Y-%m-%d")
-            st.dataframe(df_novo, use_container_width=True, hide_index=True)
-            if st.button("Enviar linhas para a API"):
+            validas, invalidas = separar_linhas(df_novo)
+            st.dataframe(validas, use_container_width=True, hide_index=True)
+            if not invalidas.empty:
+                st.warning(f"{len(invalidas)} linha(s) com campo vazio, data ou valor inválido não serão enviadas.")
+                st.dataframe(invalidas, use_container_width=True, hide_index=True)
+            if not validas.empty and st.button(f"Enviar {len(validas)} linha(s) para a API"):
                 contagem = {201: 0, 409: 0, "erro": 0}
-                for registro in json.loads(df_novo[COLUNAS_CONTRATACOES].to_json(orient="records")):
-                    codigo = enviar_contratacao(registro).status_code
+                barra = st.progress(0.0)
+                for n, registro in enumerate(validas.to_dict("records"), 1):
+                    try:
+                        codigo = enviar_contratacao(registro).status_code
+                    except requests.RequestException:
+                        codigo = "erro"
                     contagem[codigo if codigo in contagem else "erro"] += 1
-                st.success(
-                    f"{contagem[201]} enviadas, {contagem[409]} já existentes, {contagem['erro']} com erro."
-                )
+                    barra.progress(n / len(validas))
+                st.success(f"{contagem[201]} enviadas, {contagem[409]} já existentes, {contagem['erro']} com erro.")
 
 st.divider()
 st.subheader("Baixar a base atual")

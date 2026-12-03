@@ -16,7 +16,7 @@ TDSP (Project Lead, Data Scientist, Project Manager e Solution Architect).
 | **Business Understanding** | Problema de transparência em contratações, metas, ODS 16 e público | `Docs/Project/project_charter.md` | Concluído |
 | **Data Acquisition & Understanding** | Coleta pela API do PNCP (DF, ago–out/2026) e scraping das notícias da CGU; exploração e qualidade | `Code/DataAcquisition`, `Code/DataPrep`, `Data/`, `Docs/DataReport` | Concluído para uma fonte de contratações; Portal da Transparência e Compras.gov.br não integrados |
 | **Modeling** | Valores atípicos por z-score modificado; explicação com Qwen3-0.6B; comparação de sumarizadores | `Code/Modeling`, `Docs/Model` | Concluído, sem base rotulada para medir a sinalização |
-| **Deployment** | API FastAPI e dashboard Streamlit | `Code/API`, `Code/Operationalization`, `app/` | Concluído localmente |
+| **Deployment** | API FastAPI e dashboard Streamlit, publicado no Streamlit Community Cloud | `Code/API`, `Code/Operationalization`, `app/`, `README.md` | Concluído: <https://caio-henrique-pb.streamlit.app> |
 | **Acceptance** | Conferência de evidências e limites | `Docs/Project/project_final_report.md` | Concluído |
 
 Os papéis do diagrama TDSP, neste projeto individual, ficam assim:
@@ -33,13 +33,12 @@ Os papéis do diagrama TDSP, neste projeto individual, ficam assim:
 | Data Understanding | Data Acquisition & Understanding | Data Summary Report atualizado com a base do PNCP |
 | Data Preparation | Data Acquisition & Understanding | `preparar_contratacoes.py` e `preparar_noticias.py` |
 | Modeling | Modeling | Valores atípicos, explicações e resumo de texto |
-| Evaluation | Modeling / Acceptance | ROUGE em 8 notícias; taxa de sinalização em 3 cortes; conferência por código das explicações; testes automatizados |
+| Evaluation | Modeling / Acceptance | ROUGE em 8 notícias; taxa de sinalização em 3 cortes; comparação de 3 prompts; conferência por código das explicações; testes automatizados |
 | Deployment | Deployment | API e dashboard |
 
-## 4. Ambiente de desenvolvimento (TP4)
+## 4. Ambiente de desenvolvimento
 
-- Controle de versão com **Git**, repositório versionado e preparado para publicação
-  no GitHub (ver `README.md` para o link do repositório).
+- Controle de versão com **Git** e repositório público no GitHub (link no `README.md`).
 - `.gitignore` cobre ambiente virtual, cache do Python e os subdiretórios de `Data/` que
   não devem ser versionados por completo (apenas a amostra, as notícias coletadas e os
   arquivos processados delas ficam versionados como evidência da coleta; as contratações
@@ -54,22 +53,15 @@ Os papéis do diagrama TDSP, neste projeto individual, ficam assim:
 caio_henrique_PB/
 ├── Code/
 │   ├── API/                 # API FastAPI (dados, LLM local e tratamento de erros)
-│   ├── DataAcquisition/     # coleta via API (PNCP, esboço) e web scraping (BeautifulSoup)
-│   ├── DataPrep/            # limpeza e estatísticas das notícias; corpus para LLM
-│   ├── Modeling/            # avaliação dos modelos de linguagem; features e detecção de atípicos (planejado)
+│   ├── DataAcquisition/     # coleta pela API do PNCP e web scraping das notícias
+│   ├── DataPrep/            # limpeza das contratações e notícias; corpus para LLM
+│   ├── Modeling/            # valores atípicos, explicações, comparação de modelos e prompts
 │   └── Operationalization/  # acesso do app à API (cache de carregamento)
-├── Data/
-│   ├── raw/                 # dados como vieram da fonte (notícias CGU versionadas)
-│   ├── interim/             # dados em tratamento
-│   └── processed/           # base tratada servida pela API
-├── Docs/
-│   ├── Project/             # project_charter.md, organizacao_projeto.md
-│   ├── DataReport/          # data_summary_report.md
-│   └── Model/               # preparacao_llm.md, escolha_do_modelo_llm.md, avaliação dos modelos
-├── Sample_Data/             # amostra de contratações + exemplo de upload
+├── Data/                    # raw, interim, processed
+├── Docs/                    # Project, DataReport, Model
+├── Sample_Data/             # amostra de contratações e exemplo de upload
 ├── app/                     # aplicação Streamlit (app.py + paginas/)
-├── notebooks/               # exploração (EDA)
-├── tests/                   # testes da API
+├── tests/                   # testes automatizados
 ├── requirements.txt
 └── README.md
 ```

@@ -79,3 +79,18 @@ def test_get_noticias(client):
 def test_get_noticias_sem_arquivo(client, tmp_path, monkeypatch):
     monkeypatch.setattr(main, "NOTICIAS", tmp_path / "inexistente.csv")
     assert client.get("/noticias").status_code == 404
+
+
+def test_get_contratacoes_faixa_invertida(client):
+    resposta = client.get("/contratacoes", params={"valor_min": 10, "valor_max": 1})
+    assert resposta.status_code == 422
+    assert resposta.json()["codigo"] == "entrada_invalida"
+
+
+def test_csv_separa_linhas_invalidas():
+    from Code.Operationalization.utils import COLUNAS_CONTRATACOES, separar_linhas
+
+    boa = {c: "x" for c in COLUNAS_CONTRATACOES} | {"data_publicacao": "2026-08-01", "uf": "DF", "valor_estimado": "10.5"}
+    linhas = [boa, boa | {"data_publicacao": "ontem"}, boa | {"valor_estimado": "-1"}, boa | {"orgao": None}]
+    validas, invalidas = separar_linhas(pd.DataFrame(linhas))
+    assert len(validas) == 1 and len(invalidas) == 3

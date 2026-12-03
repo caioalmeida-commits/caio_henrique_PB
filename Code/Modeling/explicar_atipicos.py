@@ -66,7 +66,7 @@ def montar(linha: pd.Series, frase: str) -> str:
     )
 
 
-def carregar_modelo():
+def carregar_modelo(instrucao: str = INSTRUCAO, exemplos: list[dict] | None = None):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -74,7 +74,7 @@ def carregar_modelo():
     modelo = AutoModelForCausalLM.from_pretrained(MODELO).eval()
 
     def gerar(objeto: str) -> str:
-        mensagens = [{"role": "system", "content": INSTRUCAO}, {"role": "user", "content": f"Objeto: {objeto[:900]}"}]
+        mensagens = [{"role": "system", "content": instrucao}, *(exemplos or []), {"role": "user", "content": f"Objeto: {objeto[:900]}"}]
         entrada = tokenizer.apply_chat_template(
             mensagens, add_generation_prompt=True, enable_thinking=False, return_tensors="pt", return_dict=True
         )

@@ -1,5 +1,7 @@
 # Preparação para uso de LLM
 
+> Documento de planejamento, escrito antes da coleta do PNCP. O que foi implementado está em [`escolha_do_modelo_llm.md`](escolha_do_modelo_llm.md).
+
 ## 1. Dados disponíveis
 
 | Dado | Origem | Volume | Tipo | Acesso |

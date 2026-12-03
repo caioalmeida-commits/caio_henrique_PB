@@ -16,12 +16,16 @@ Dashboard online: **https://caio-henrique-pb.streamlit.app** (Streamlit Communit
 - Resume notícias ou texto livre com um LLM local (`ptt5-base-summ`) na rota `POST /processar_texto`
 - Dashboard em Streamlit sobre uma API FastAPI
 
+## Problema, impacto e ODS
+
+Os dados de compras públicas são abertos, mas o volume impede a leitura manual. No recorte coletado, 163 de 6.072 contratações (2,7%) são separadas para conferência, cada uma com explicação e link para o PNCP. Isso apoia o controle social do gasto público (pilar Governança, ODS 16, metas 16.6 e 16.10, e ODS 12, meta 12.7). Detalhes no [relatório final](Docs/Project/project_final_report.md).
+
 ## Artefatos CRISP-DM e TDSP
 
 - [Project Charter](Docs/Project/project_charter.md)
 - [Organização do projeto (CRISP-DM e TDSP)](Docs/Project/organizacao_projeto.md)
 - [Data Summary Report](Docs/DataReport/data_summary_report.md)
-- [Escolha do modelo de linguagem](Docs/Model/escolha_do_modelo_llm.md) e [preparação para LLM](Docs/Model/preparacao_llm.md)
+- [Escolha do modelo de linguagem](Docs/Model/escolha_do_modelo_llm.md), [comparação de prompts](Docs/Model/comparacao_prompts.md) e [preparação para LLM](Docs/Model/preparacao_llm.md)
 - [Relatório final](Docs/Project/project_final_report.md)
 
 ## Estrutura
@@ -56,6 +60,22 @@ pip install -r requirements.txt
 
 Use Python 3.12. Na primeira execução a API baixa o modelo do Hugging Face (cerca de 0,9 GB) para o cache local; depois disso roda sem internet. A versão do `transformers` está fixada em `<5` porque a v5 removeu o pipeline de resumo usado na avaliação.
 
+## Implantação e problemas conhecidos
+
+A versão online roda no Streamlit Community Cloud com repositório `caioalmeida-commits/caio_henrique_PB`, branch `main`, arquivo `app/app.py` e Python 3.12 (escolhido em *Advanced settings*). Não há chaves nem segredos para configurar. Como só um comando é executado, o app inicia a API em um processo separado.
+
+| Problema | Causa | Solução adotada |
+|---|---|---|
+| Python fecha com violação de acesso no Windows | `pyarrow` carregado antes do `sentencepiece` | `sentencepiece` é importado primeiro na API e nos testes; no app online a API roda em outro processo |
+| Instalação baixa o PyTorch com GPU no Linux | índice padrão do pip | `requirements.txt` aponta para o índice de CPU do PyTorch |
+| Resumo para de funcionar com `transformers` 5 | pipeline removido | versão fixada abaixo de 5 |
+| `API indisponível` no app | API fora do ar ou porta 8000 ocupada | iniciar `uvicorn Code.API.main:app` ou liberar a porta; `API_URL` aponta para outro endereço |
+| `/health` em `degradado` | modelo não baixou (rede ou disco) | conferir o campo `erro`, liberar cerca de 1 GB e reiniciar a API |
+| App online demora a abrir | hibernação e novo download do modelo | abrir o link alguns minutos antes |
+| Contratações enviadas somem na versão online | o disco do serviço é temporário | para guardar envios, rodar localmente |
+
+Hardware usado: CPU com 16 núcleos lógicos, 6,3 GB de RAM, sem GPU, Windows 11. Reserve cerca de 3 GB de disco para as bibliotecas e o modelo de resumo.
+
 ## Executar
 
 Em dois terminais, na raiz do projeto (se só o app for iniciado, ele mesmo sobe a API):
@@ -71,6 +91,8 @@ streamlit run app/app.py
 - App: http://localhost:8501
 - Documentação interativa da API (Swagger): http://127.0.0.1:8000/docs
 - Estado do modelo: http://127.0.0.1:8000/health
+
+Os filtros e as marcações ficam no estado de sessão e continuam ao trocar de página; as consultas à API são guardadas em cache por 5 minutos e o cache das contratações é limpo a cada envio.
 
 O modelo é carregado na inicialização da API. Se a carga falhar, a API continua no ar e `/processar_texto` responde `503` até o problema ser resolvido.
 
@@ -88,11 +110,11 @@ Páginas do app (menu lateral):
 | Página | Função |
 |--------|--------|
 | Contratações | Tabela com filtros por órgão, período, modalidade, UF e valor, marcação para revisão e download |
-| Estatísticas e Gráficos | Indicadores e gráficos interativos (Altair) |
+| Estatísticas e Gráficos | Indicadores, barras, série temporal, distribuição por faixa de valor e boxplot em escala logarítmica (Altair) |
 | Contratações Atípicas | Contratos sinalizados, gráfico, explicação de cada um e link para o PNCP |
 | Notícias e Nuvem de Palavras | Notícias da CGU, filtros, gráfico por categoria e nuvem de palavras |
 | Resumo de Notícias com IA | Resumo de uma notícia coletada ou de texto livre, gerado pelo modelo local |
-| Upload e Download | Envio de contratação por formulário ou CSV (POST) e download da base |
+| Upload e Download | Envio de contratação por formulário ou CSV (POST), com validação linha a linha (até 500 linhas), e download da base |
 
 ## API
 
@@ -177,10 +199,15 @@ python Code/DataAcquisition/scraping_noticias_cgu.py
 python Code/DataPrep/preparar_noticias.py
 ```
 
+## Ética na coleta
+
+O `robots.txt` do gov.br (consultado em 03/12/2026) não bloqueia as páginas de notícias da CGU para agentes genéricos. O scraper lê só páginas públicas, sem login, identifica-se no `User-Agent` e espera 1 segundo entre requisições. A API do PNCP é pública; cada página baixada fica em cache local para não ser pedida de novo, com no máximo 4 requisições paralelas por padrão. CPFs que apareçam no texto das contratações são mascarados na preparação.
+
 ## Avaliação dos modelos
 
 ```bash
 python Code/Modeling/avaliar_modelos.py   # -> Docs/Model/avaliacao_modelos.json e avaliacao_modelos_amostras.md
+python Code/Modeling/comparar_prompts.py   # -> Docs/Model/comparacao_prompts.md
 ```
 
 ## Testes

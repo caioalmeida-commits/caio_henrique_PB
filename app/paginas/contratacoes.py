@@ -8,19 +8,27 @@ st.caption("Contratações consultadas na API (GET /contratacoes).")
 
 df = carregar_contratacoes()
 
-st.sidebar.header("Filtros")
-orgaos = st.sidebar.multiselect("Órgão (vazio = todos)", options=sorted(df["orgao"].unique()))
 primeira, ultima = df["data_publicacao"].min().date(), df["data_publicacao"].max().date()
-periodo = st.sidebar.date_input("Período de publicação", value=(primeira, ultima), min_value=primeira, max_value=ultima)
-inicio, fim = periodo if len(periodo) == 2 else (periodo[0], ultima)
-modalidades = st.sidebar.multiselect(
-    "Modalidade", options=sorted(df["modalidade"].unique()), default=sorted(df["modalidade"].unique())
-)
-ufs = st.sidebar.multiselect("UF", options=sorted(df["uf"].unique()), default=sorted(df["uf"].unique()))
 valor_min, valor_max = float(df["valor_estimado"].min()), float(df["valor_estimado"].max())
-faixa_valor = st.sidebar.slider(
-    "Valor estimado (R$)", min_value=valor_min, max_value=valor_max, value=(valor_min, valor_max)
-)
+modalidades_todas, ufs_todas = sorted(df["modalidade"].unique()), sorted(df["uf"].unique())
+for chave, inicial in {
+    "filtro_orgaos": [],
+    "filtro_de": primeira,
+    "filtro_ate": ultima,
+    "filtro_modalidades": modalidades_todas,
+    "filtro_ufs": ufs_todas,
+    "filtro_valor": (valor_min, valor_max),
+}.items():
+    st.session_state.setdefault(chave, inicial)
+
+st.sidebar.header("Filtros")
+orgaos = st.sidebar.multiselect("Órgão (vazio = todos)", options=sorted(df["orgao"].unique()), key="filtro_orgaos")
+d1, d2 = st.sidebar.columns(2)
+inicio = d1.date_input("Publicado de", key="filtro_de", format="DD/MM/YYYY")
+fim = d2.date_input("até", key="filtro_ate", format="DD/MM/YYYY")
+modalidades = st.sidebar.multiselect("Modalidade", options=modalidades_todas, key="filtro_modalidades")
+ufs = st.sidebar.multiselect("UF", options=ufs_todas, key="filtro_ufs")
+faixa_valor = st.sidebar.slider("Valor estimado (R$)", min_value=valor_min, max_value=valor_max, key="filtro_valor")
 
 df_filtrado = df[
     df["modalidade"].isin(modalidades)
@@ -41,7 +49,16 @@ st.caption("Marque **sinalizar** para separar contratações para revisão manua
 df_tabela = df_filtrado.copy()
 df_tabela.insert(0, "sinalizar", df_tabela["id_contratacao"].isin(st.session_state["sinalizados"]))
 
-edicao = st.data_editor(
+
+
+def registrar_marcacoes(ids: list[str]) -> None:
+    for linha, mudanca in st.session_state["editor_contratacoes"]["edited_rows"].items():
+        if "sinalizar" in mudanca:
+            operacao = st.session_state["sinalizados"].add if mudanca["sinalizar"] else st.session_state["sinalizados"].discard
+            operacao(ids[int(linha)])
+
+
+st.data_editor(
     df_tabela,
     use_container_width=True,
     hide_index=True,
@@ -52,11 +69,9 @@ edicao = st.data_editor(
         "sinalizar": st.column_config.CheckboxColumn("Sinalizar"),
     },
     key="editor_contratacoes",
+    on_change=registrar_marcacoes,
+    args=(df_tabela["id_contratacao"].tolist(),),
 )
-
-novos_sinalizados = set(edicao.loc[edicao["sinalizar"], "id_contratacao"])
-fora_do_filtro = st.session_state["sinalizados"] - set(df_tabela["id_contratacao"])
-st.session_state["sinalizados"] = novos_sinalizados | fora_do_filtro
 
 if st.session_state["sinalizados"]:
     st.write(f"**{len(st.session_state['sinalizados'])} contratação(ões) sinalizada(s)** para revisão.")

@@ -120,7 +120,7 @@ Exemplo de resposta de sucesso (notícia 6 da CGU, executada na API local):
 
 ## 9. Testes e verificação
 
-- `pytest`: 30 testes (7 do TP3 e 23 do TP4). Sem o modelo real, 29 passam e 1 é pulado; com `RODAR_MODELO_REAL=1`, os 30 passam (incluindo a rota com o modelo carregado).
+- Na etapa de integração do modelo, `pytest` tinha 30 testes: com `RODAR_MODELO_REAL=1` os 30 passavam, incluindo a rota com o modelo carregado.
 - Os testes da rota usam um sumarizador de mentira e cobrem: resposta estruturada, truncamento com aviso, remoção de espaços, 7 entradas inválidas (422), JSON malformado, `503` (modelo não carregado, falha de carga e ausência de sumarizador), `504` (na API e no modelo), `500` (falha e erro inesperado), formato único para o `404`, `/health` e falha real de carga de um modelo inexistente.
 - Teste manual com a API no ar (uvicorn) e o modelo real: resumo de uma notícia (`200`, 19,1 s na primeira chamada), texto longo com aviso de truncamento (`200`, 12,9 s), e os erros `422` (texto curto, corpo vazio, tipo inválido, tamanho fora do limite, JSON malformado) e `404`.
 - Falhas reproduzidas com a API de verdade: `MODELO_RESUMO` apontando para um modelo inexistente deixou a API no ar com `/health` em `degradado` e a rota respondendo `503`; `TEMPO_LIMITE_S=1` fez a rota responder `504`.
@@ -129,6 +129,16 @@ Exemplo de resposta de sucesso (notícia 6 da CGU, executada na API local):
 ## 10. Explicação das contratações atípicas (entrega final)
 
 Para as 163 sinalizadas usei o `Qwen/Qwen3-0.6B` (Apache 2.0), gerado em lote no computador local. Os números da explicação são escritos pelo código; o modelo só descreve o objeto em uma frase.
+
+Depois de gerar as explicações, comparei esse prompt (B) com um pedido direto (A) e com o B acrescido de um exemplo (C), em 12 objetos diferentes ([`comparacao_prompts.md`](comparacao_prompts.md)):
+
+| Prompt | Aprovadas | Palavras (média) | Observação na leitura das saídas |
+|---|---|---|---|
+| A. Pedido direto | 11/12 | 30 | Mais longo; no objeto 6 escreveu “com valor de 4 edições”, que não faz sentido |
+| B. Usado no app | 10/12 | 23 | Mais curto; às vezes genérico demais (objeto 11); uma saída com caracteres chineses (objeto 1) |
+| C. Com um exemplo | 11/12 | 26 | Copia a abertura do exemplo; no objeto 6 inverteu quem contrata, e a conferência aprovou |
+
+Com diferença de uma aprovação em 12, nenhum prompt se mostrou claramente melhor. Mantive o B, que produz frases mais curtas; a comparação também mostra que a conferência por código não detecta erro de sentido.
 
 Prompt de sistema:
 

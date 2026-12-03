@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup
 
 URL_LISTAGEM = "https://www.gov.br/cgu/pt-br/assuntos/noticias/2026/defeso-eleitoral"
 RAW_DIR = Path(__file__).resolve().parents[2] / "Data" / "raw"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; coletor-tp3-faculdade/1.0)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; coletor-projeto-faculdade/1.0)"}
 NOTICIAS_POR_PAGINA = 30
 MAX_PAGINAS = 4
 PAUSA_SEGUNDOS = 1.0

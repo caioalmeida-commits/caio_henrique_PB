@@ -6,7 +6,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from Code.API import llm
 from Code.API.modelos_llm import ErroResposta
 
-CODIGOS_HTTP = {400: "requisicao_invalida", 404: "nao_encontrado", 409: "conflito", 405: "metodo_nao_permitido"}
+CODIGOS_HTTP = {400: "requisicao_invalida", 404: "nao_encontrado", 409: "conflito", 405: "metodo_nao_permitido", 422: "entrada_invalida"}
 MENSAGENS_PADRAO = {
     "Not Found": "Recurso não encontrado.",
     "Method Not Allowed": "Método não permitido para esta rota.",

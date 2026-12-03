@@ -109,6 +109,8 @@ def como_registros(df: pd.DataFrame) -> list[dict]:
     "/contratacoes",
     response_model=list[Contratacao],
     summary="Consulta contratações",
+    tags=["Contratações"],
+    responses={422: {"model": ErroResposta, "description": "Filtro inválido"}},
     description="Retorna as contratações coletadas do PNCP mais as enviadas via POST, com filtros opcionais.",
 )
 def listar_contratacoes(
@@ -118,6 +120,8 @@ def listar_contratacoes(
     valor_max: float | None = Query(None, ge=0, description="Valor estimado máximo (R$)"),
     limite: int = Query(100, ge=1, le=20000, description="Máximo de registros retornados"),
 ):
+    if valor_min is not None and valor_max is not None and valor_min > valor_max:
+        raise HTTPException(status_code=422, detail="valor_min não pode ser maior que valor_max")
     df = carregar_contratacoes()
     if modalidade:
         df = df[df["modalidade"].str.lower() == modalidade.lower()]
@@ -135,6 +139,11 @@ def listar_contratacoes(
     response_model=Contratacao,
     status_code=201,
     summary="Envia uma nova contratação",
+    tags=["Contratações"],
+    responses={
+        409: {"model": ErroResposta, "description": "id_contratacao já cadastrado"},
+        422: {"model": ErroResposta, "description": "Dados de entrada inválidos"},
+    },
     description="Adiciona uma contratação à base. Retorna 409 se o id_contratacao já existir.",
 )
 def criar_contratacao(contratacao: Contratacao):
@@ -151,6 +160,11 @@ def criar_contratacao(contratacao: Contratacao):
     "/contratacoes_atipicas",
     response_model=list[ContratacaoAtipica],
     summary="Consulta contratações atípicas",
+    tags=["Contratações"],
+    responses={
+        404: {"model": ErroResposta, "description": "Detecção ainda não executada"},
+        422: {"model": ErroResposta, "description": "Filtro inválido"},
+    },
     description="Contratações do PNCP com valor estimado muito acima do padrão da modalidade, com a explicação gerada. "
     "Sinalização não significa irregularidade.",
 )
@@ -171,6 +185,11 @@ def listar_atipicas(
     response_model=list[Noticia],
     response_model_exclude_none=True,
     summary="Consulta notícias da CGU",
+    tags=["Notícias"],
+    responses={
+        404: {"model": ErroResposta, "description": "Notícias ainda não coletadas"},
+        422: {"model": ErroResposta, "description": "Filtro inválido"},
+    },
     description="Retorna as notícias coletadas por web scraping, com filtro por categoria. "
     "O texto completo só vem com incluir_texto=true.",
 )

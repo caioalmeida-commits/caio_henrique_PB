@@ -20,6 +20,9 @@ st.set_page_config(
 )
 
 st.session_state.setdefault("sinalizados", set())
+# regravar as chaves evita que o Streamlit descarte os filtros ao trocar de página
+for chave in [c for c in st.session_state if c.startswith("filtro_")]:
+    st.session_state[chave] = st.session_state[chave]
 
 menu = st.navigation(
     [

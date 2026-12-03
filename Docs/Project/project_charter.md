@@ -1,6 +1,6 @@
 # Project Charter — Radar da Transparência em Contratações Públicas
 
-**Autor:** Caio
+**Autor:** Caio Henrique Almeida
 **Etapa:** Entrega final do Projeto de Bloco
 **Data:** dezembro de 2026
 
@@ -39,17 +39,15 @@ com padrão fora do comum e explique o achado em linguagem acessível.
 
 ## 2. Solução proposta
 
-Um dashboard interativo em Python + Streamlit, apoiado por uma API FastAPI, que:
+Um dashboard em Python e Streamlit, apoiado por uma API FastAPI, que:
 
-1. coleta contratações públicas via API (PNCP e Portal da Transparência);
-2. complementa com dados obtidos por web scraping (BeautifulSoup) — notícias de
-   fiscalização e integridade da CGU, com texto completo;
-3. disponibiliza os dados por uma API (`GET`/`POST /contratacoes`, `GET /noticias`);
-4. calcula indicadores descritivos e sinaliza contratos atípicos (outliers de valor,
-   percentual de dispensa/inexigibilidade, concentração por fornecedor);
-5. usa um LLM, via engenharia de prompt, para gerar um resumo em linguagem simples de
-   cada achado sinalizado e para tarefas sobre o texto das notícias (ver
-   `Docs/Model/preparacao_llm.md`).
+1. coleta contratações públicas pela API do PNCP;
+2. complementa com notícias de fiscalização e integridade da CGU, coletadas por web scraping (BeautifulSoup);
+3. disponibiliza os dados pela API (`GET`/`POST /contratacoes`, `GET /contratacoes_atipicas`, `GET /noticias`);
+4. calcula indicadores e sinaliza valores muito acima do padrão da modalidade;
+5. usa modelos de linguagem locais para explicar cada sinalizada e para resumir notícias.
+
+O Portal da Transparência e a análise de concentração por fornecedor estavam na proposta inicial e não foram feitos.
 
 ## 3. Objetivos e metas
 
@@ -66,6 +64,17 @@ Um dashboard interativo em Python + Streamlit, apoiado por uma API FastAPI, que:
 | O9 *(novo no TP3)* | Organizar o app em múltiplas páginas com menu de navegação | Cada página com uma funcionalidade distinta | Atingido: 6 páginas com `st.navigation` |
 | O10 *(novo no TP3)* | Preparar os dados coletados para tarefas com LLM | Corpus de texto pronto e aplicações mapeadas | Atingido: `Data/processed/corpus_llm.jsonl` (39 textos) e `Docs/Model/preparacao_llm.md` |
 | O11 *(novo no TP4)* | Integrar um modelo de linguagem local à API, sem serviços em nuvem | Rota `POST /processar_texto` com resposta estruturada e validada, erros HTTP específicos e modelo escolhido por critérios documentados | Atingido: modelo, critérios e medições em `Docs/Model/escolha_do_modelo_llm.md`; rota, modelos de resposta e tratamento de erros em `Code/API/` |
+
+### Indicadores de impacto (Governança, ODS 16)
+
+| Indicador | Meta da ODS relacionada | Situação em 03/12/2026 |
+|---|---|---|
+| Contratações do recorte que podem ser filtradas e baixadas sem programar | 16.10 (acesso à informação) | 6.072 |
+| Parte da base separada para conferência | 16.6 (instituições transparentes) | 2,68% (163) |
+| Sinalizadas com explicação e link para a fonte oficial | 16.6 e 16.10 | 100% |
+| Perfil das compras por modalidade e órgão disponível ao público | 12.7 (compras públicas) | 4 modalidades e 224 órgãos |
+
+Não há medição com usuários nem de efeito sobre corrupção (meta 16.5): o projeto apoia a fiscalização, sem comprovar irregularidade.
 
 ## 4. ODS atendido
 
@@ -96,7 +105,7 @@ compras dos órgãos.
 ## 6. Escopo
 
 **Dentro do escopo**
-- Contratações publicadas no PNCP a partir de 2023.
+- Contratações publicadas no PNCP; o recorte entregue é o Distrito Federal, de 01/08/2026 a 31/10/2026.
 - Coleta via API, tratamento, indicadores descritivos, detecção estatística de outliers.
 - Notícias de integridade/fiscalização (CGU) coletadas via web scraping, com texto
   completo, para contexto qualitativo (nuvem de palavras, estatísticas por categoria) e
@@ -126,7 +135,7 @@ compras dos órgãos.
 | Campos ausentes ou inconsistentes entre fontes | Médio | Etapa de padronização em `Code/DataPrep` e relatório de qualidade |
 | Mudança de endereço ou de layout das páginas raspadas *(ocorreu no TP3: a listagem da CGU do TP2 deixou de funcionar)* | Médio | Scraper atualizado com seletores da estrutura atual, pausa entre requisições, aviso de erro quando nenhuma notícia é encontrada e dados coletados versionados em `Data/raw/` |
 | App depende da API local estar no ar | Médio | O app verifica a API ao abrir cada página e mostra o comando para iniciá-la |
-| Custo/limite de uso do LLM | Médio | Gerar resumo só sob demanda, apenas para contratos sinalizados |
+| Custo de processamento do LLM | Médio | Explicações geradas em lote, só para as sinalizadas, e salvas no arquivo; resumo sob demanda |
 | Interpretação equivocada dos achados pelo usuário | Alto | Aviso explícito no app de que sinalização ≠ irregularidade |
 
 ## 9. Cronograma por entrega

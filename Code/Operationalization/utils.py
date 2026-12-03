@@ -36,6 +36,16 @@ def reais_curto(valor: float) -> str:
     return f"R$ {valor:.2f}".replace(".", ",")
 
 
+def separar_linhas(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Divide o CSV enviado em linhas prontas para a API e linhas com problema."""
+    tratado = df[COLUNAS_CONTRATACOES].apply(lambda c: c.str.strip())
+    data = pd.to_datetime(tratado["data_publicacao"], format="ISO8601", errors="coerce")
+    valor = pd.to_numeric(tratado["valor_estimado"], errors="coerce")
+    ok = tratado.fillna("").ne("").all(axis=1) & data.notna() & valor.gt(0) & tratado["uf"].str.len().eq(2)
+    validas = tratado[ok].assign(data_publicacao=data[ok].dt.strftime("%Y-%m-%d"), valor_estimado=valor[ok])
+    return validas, df[~ok]
+
+
 def api_no_ar() -> bool:
     try:
         return requests.get(f"{API_URL}/health", timeout=3).ok
@@ -79,7 +89,7 @@ def exigir_api() -> None:
         st.stop()
 
 
-@st.cache_data(ttl=30, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def carregar_contratacoes() -> pd.DataFrame:
     resposta = requests.get(f"{API_URL}/contratacoes", params={"limite": 20000}, timeout=60)
     resposta.raise_for_status()
@@ -97,7 +107,7 @@ def carregar_atipicas() -> pd.DataFrame:
     return df
 
 
-@st.cache_data(ttl=30, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def carregar_noticias() -> pd.DataFrame:
     resposta = requests.get(f"{API_URL}/noticias", params={"limite": 1000}, timeout=30)
     resposta.raise_for_status()
@@ -106,7 +116,7 @@ def carregar_noticias() -> pd.DataFrame:
     return df
 
 
-@st.cache_data(ttl=30, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def carregar_noticias_com_texto() -> pd.DataFrame:
     resposta = requests.get(f"{API_URL}/noticias", params={"limite": 1000, "incluir_texto": True}, timeout=30)
     resposta.raise_for_status()
