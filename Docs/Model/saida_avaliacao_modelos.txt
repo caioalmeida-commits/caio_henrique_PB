@@ -1,0 +1,11 @@
+39 notícias com texto e resumo; amostra de 8 (ids [1, 6, 11, 17, 22, 28, 33, 39])
+Palavras do texto na amostra: média 292; referência (resumo do site): média 17
+
+=== recogna-nlp/ptt5-base-summ | 223 M parâmetros | carga 2.8 s | RAM +811 MB (após gerar)
+  latência média 14.4 s | ROUGE-1 0.228 ROUGE-2 0.076 ROUGE-L 0.185 | números sem apoio 0 | termos sem apoio 0
+=== recogna-nlp/ptt5-base-summ-xlsum | 223 M parâmetros | carga 63.4 s | RAM +734 MB (após gerar)
+  latência média 10.1 s | ROUGE-1 0.204 ROUGE-2 0.053 ROUGE-L 0.173 | números sem apoio 1 | termos sem apoio 4
+=== Qwen/Qwen3-0.6B | 596 M parâmetros | carga 113.4 s | RAM +2213 MB (após gerar)
+  latência média 39.2 s | ROUGE-1 0.222 ROUGE-2 0.060 ROUGE-L 0.174 | números sem apoio 0 | termos sem apoio 0
+
+Resultados salvos em C:\Users\caioh\OneDrive\Pastas Básicas\Área de Trabalho\Faculdade\TP4-Projeto de bloco\Docs\Model

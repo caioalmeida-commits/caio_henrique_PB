@@ -1,0 +1,21 @@
+{
+  "coleta": {
+    "uf": "DF",
+    "inicio": "20260801",
+    "fim": "20261031",
+    "coletado_em": "2026-12-03T11:03:50",
+    "total_informado_pela_api": {
+      "Concorrência - Eletrônica": 148,
+      "Pregão - Eletrônico": 1592,
+      "Dispensa": 1985,
+      "Inexigibilidade": 2714
+    },
+    "paginas_com_falha": []
+  },
+  "registros_baixados": 6439,
+  "repetidos_removidos": 0,
+  "sem_valor_estimado_ou_zero": 367,
+  "sem_outro_campo_chave": 0,
+  "registros_na_base": 6072,
+  "percentual_com_campos_chave": 94.3
+}
